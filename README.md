@@ -24,7 +24,7 @@ The review page shows one card at a time, overdue cards first. Choose **Show ans
 | Good | in 3 days | in at least n + 1 days (n × ease) |
 | Easy | in 1 week | in at least n + 1 days (n × ease × 1.3) |
 
-Ease starts at 2.5, drops on Again (−0.2) and Hard (−0.15), rises on Easy (+0.15) and stays between 1.3 and 3.5. Intervals stop at a year. A missed card goes behind the other cards due today, so it comes back before anything you remembered. On a keyboard, Space shows the answer and 1–4 grade it.
+Ease starts at 2.5, drops on Hard (−0.15) and on Again once the card has an interval (−0.2), rises on Easy (+0.15) and stays between 1.3 and 3.5. Intervals stop at a year. A missed card goes behind the other cards due today, so it comes back before anything you remembered. On a keyboard, Space shows the answer and 1–4 grade it.
 
 After a grade, **Undo** puts the card back in front of you with its previous schedule. Deck chips narrow the queue. **All cards** lists every card, newest first, 50 per page, with a filter for the page; open one to edit its text or deck, or delete it.
 
@@ -44,7 +44,7 @@ Use a personal JSON-RPC token. Application-wide tokens and disabled accounts are
 
 | Method | Parameters | Returned | Excluded |
 |---|---|---|---|
-| `getMyDueCards` | Optional nonnegative integer `offset` (default 0) and optional exact `deck` name | Up to 50 of your cards due today or earlier, in review order (due day, queue position, id). Each row has `id`, `deck`, `front`, `back`, `due_day` (YYYY-MM-DD), `interval_days` and `task` (`{id, title}` while you can view the task's project, otherwise `null`). | Other users' cards, cards not yet due, ease, review counts, review history, form keys and credentials |
+| `getMyDueCards` | Optional nonnegative integer `offset` (default 0) and optional exact `deck` name (blank means every deck) | Up to 50 of your cards due today or earlier, in review order (due day, queue position, id). Each row has `id`, `deck`, `front`, `back`, `due_day` (YYYY-MM-DD), `interval_days` and `task` (`{id, title}` while you can view the task's project, otherwise `null`). | Other users' cards, cards not yet due, ease, review counts, review history, form keys and credentials |
 
 ## Development
 

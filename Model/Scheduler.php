@@ -30,11 +30,9 @@ final class Scheduler
             // A brand-new or just-missed card keeps its ease on Again; any other grade moves it.
             $ease = max(self::MIN_EASE, min(self::MAX_EASE, $ease + self::EASE_STEP[$grade]));
         }
-        if ($grade === 'again') {
-            $lapses += $interval > 0 ? 1 : 0;
-        } else {
-            $reps++;
-        }
+        // Every grade is a review and every Again a miss; neither count feeds the intervals.
+        $reps++;
+        $lapses += $grade === 'again' ? 1 : 0;
         return [
             'due_day'=>(new DateTimeImmutable($today))->modify('+'.$days.' days')->format('Y-m-d'),
             'interval_days'=>$days, 'ease'=>$ease, 'reps'=>$reps, 'lapses'=>$lapses,
@@ -58,7 +56,8 @@ final class Scheduler
             $days === 1 => t('1 day'),
             $days < 28 && $days % 7 === 0 => $days === 7 ? t('1 week') : t('%d weeks', intdiv($days, 7)),
             $days < 30 => t('%d days', $days),
-            $days < 365 => ($m = (int) round($days / 30)) === 1 ? t('1 month') : t('%d months', $m),
+            // Past 11 months the label reads "1 year", so no button shows "12 months" beside "1 year".
+            $days < 335 => ($m = (int) round($days / 30)) === 1 ? t('1 month') : t('%d months', $m),
             default => t('1 year'),
         };
     }

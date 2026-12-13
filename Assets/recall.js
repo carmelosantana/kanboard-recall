@@ -41,7 +41,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (reveal) {
         document.addEventListener('keydown', event => {
             if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
-            if (event.target.closest('input, textarea, select, button, a, summary, [contenteditable]')) return;
+            if (event.target.closest('input, textarea, select, button, a, [contenteditable]')) return;
+            // A focused summary toggles itself on Space and Enter. Show answer keeps focus after a
+            // click, so 1 to 4 still grade from there; other summaries keep their keys.
+            const summary = event.target.closest('summary');
+            if (summary && (summary.parentElement !== reveal || event.key === ' ' || event.key === 'Enter')) return;
             if (!reveal.open && (event.key === ' ' || event.key === 'Enter')) {
                 event.preventDefault();
                 reveal.open = true;

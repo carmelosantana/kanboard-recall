@@ -248,6 +248,37 @@ final class ControllerTest extends Base
         self::assertStringContainsString('Linked task unavailable', $body);
     }
 
+    public function testCardPageCountsEveryGradeAndEveryMiss(): void
+    {
+        $this->post(['intent'=>'grade', 'id'=>(string) $this->id, 'revision'=>'1', 'grade'=>'again']);
+        [$body] = $this->call('index', ['card'=>(string) $this->id]);
+        self::assertStringContainsString('1 reviews, 1 missed', $body);
+        self::assertStringContainsString('1 reviewed today', $this->call('index')[0]);
+    }
+
+    public function testBlankDeckIsNoFilter(): void
+    {
+        $this->cards->add(['deck'=>'Ops', 'front'=>'Other deck'] + self::CARD, bin2hex(random_bytes(16)));
+        [$body] = $this->call('index', ['deck'=>'   ']);
+        self::assertStringContainsString('2 due', $body);
+        self::assertMatchesRegularExpression('~<a [^>]*aria-current="page">All~', $body);
+        [, $target] = $this->post(['intent'=>'grade', 'id'=>(string) $this->id, 'revision'=>'1', 'grade'=>'good', 'filter'=>'  ']);
+        self::assertSame(['controller'=>'RecallController', 'action'=>'index', 'plugin'=>'Recall', 'graded'=>(string) $this->id], $target);
+    }
+
+    public function testAllChipCountsEveryDueCardBeyondTheShownDecks(): void
+    {
+        for ($i = 0; $i < 100; $i++) {
+            $this->cards->add(['deck'=>sprintf('D%03d', $i)] + self::CARD, bin2hex(random_bytes(16)));
+        }
+        self::assertCount(100, $this->cards->decks());
+        self::assertSame(101, $this->cards->counts()['due']);
+        [$body] = $this->call('index');
+        self::assertMatchesRegularExpression('~aria-current="page">All <span class="recall-count">101</span>~', $body);
+        [$body] = $this->call('index', ['deck'=>'D000']);
+        self::assertMatchesRegularExpression('~>All <span class="recall-count">101</span>~', $body);
+    }
+
     public function testTaskPanelAddsAndReturnsToTheTask(): void
     {
         $form = ['intent'=>'add', 'key'=>bin2hex(random_bytes(16)), 'task'=>(string) $this->task, 'from'=>'task'] + self::CARD;

@@ -45,8 +45,12 @@ final class Cards extends Base
         $values = $errors = [];
         foreach (self::LIMITS as $field=>$max) {
             $value = $input[$field] ?? '';
+            // Browsers count a line break as one character against maxlength but post it as CRLF.
+            if (is_string($value)) {
+                $value = str_replace(["\r\n", "\r"], "\n", $value);
+            }
             // Line breaks and tabs are kept in the question and answer; a deck name is one plain line.
-            $control = $field === 'deck' ? '/\p{Cc}/u' : '/[^\P{Cc}\n\r\t]/u';
+            $control = $field === 'deck' ? '/\p{Cc}/u' : '/[^\P{Cc}\n\t]/u';
             if (!is_string($value) || !mb_check_encoding($value, 'UTF-8') || preg_match($control, $value)
                 || mb_strlen(trim($value)) > $max) {
                 $errors[$field] = t('Shorten this entry to %d characters or remove unsupported characters.', $max);

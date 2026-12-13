@@ -165,8 +165,13 @@ final class RecallController extends BaseController
 
     private function filter(array $data): ?string
     {
-        $deck = $data['filter'] ?? '';
-        return $deck !== '' && $this->recallCards->validDeck($deck) ? trim($deck) : null;
+        return $this->deckFilter($data['filter'] ?? '');
+    }
+
+    /** A valid deck name, trimmed; null (every deck) when it is blank or invalid. */
+    private function deckFilter(mixed $deck): ?string
+    {
+        return is_string($deck) && trim($deck) !== '' && $this->recallCards->validDeck($deck) ? trim($deck) : null;
     }
 
     /** Posted strings for a re-rendered form. They go back into this response only, never a URL or log. */
@@ -213,8 +218,7 @@ final class RecallController extends BaseController
     {
         $cards = $this->recallCards;
         if (!$this->request->isPost()) {
-            $asked = $this->request->getStringParam('deck');
-            $deck = $asked !== '' && $cards->validDeck($asked) ? trim($asked) : null;
+            $deck = $this->deckFilter($this->request->getStringParam('deck'));
         }
         $undo = [];
         $graded = $this->request->isPost() ? 0 : $this->request->getIntegerParam('graded');

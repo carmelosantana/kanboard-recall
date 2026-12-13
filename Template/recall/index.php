@@ -29,7 +29,7 @@ $empty = $counts['total'] === 0 && ($all['total'] ?? 0) === 0;
     </p>
     <?php if (count($decks) > 1): ?>
         <nav class="recall-decks" aria-label="<?= t('Decks') ?>">
-            <a href="<?= $review() ?>"<?= $deck === null ? ' aria-current="page"' : '' ?>><?= t('All') ?> <span class="recall-count"><?= array_sum(array_column($decks, 'due')) ?></span></a>
+            <a href="<?= $review() ?>"<?= $deck === null ? ' aria-current="page"' : '' ?>><?= t('All') ?> <span class="recall-count"><?= $deck === null ? $counts['due'] : ($all['due'] ?? 0) ?></span></a>
             <?php foreach ($decks as $d): ?>
                 <a href="<?= $review(['deck'=>$d['deck']]) ?>"<?= $deck === $d['deck'] ? ' aria-current="page"' : '' ?>><?= $this->text->e($d['deck']) ?> <span class="recall-count"><?= $d['due'] ?></span></a>
             <?php endforeach ?>

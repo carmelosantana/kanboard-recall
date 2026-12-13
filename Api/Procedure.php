@@ -12,7 +12,8 @@ final class Procedure
     public function getMyDueCards(mixed $offset = 0, mixed $deck = null): array
     {
         $cards = $this->container['recallCards'];
-        $deck = $deck === '' ? null : $deck;
+        // A deck that trims to nothing is no filter, as on the review page.
+        $deck = is_string($deck) && trim($deck) === '' ? null : $deck;
         if ($this->container['api']->getUsername() === 'jsonrpc' || !$cards->owner()
             || !is_int($offset) || $offset < 0 || ($deck !== null && (!is_string($deck) || !$cards->validDeck($deck)))) {
             throw new AccessDeniedException();

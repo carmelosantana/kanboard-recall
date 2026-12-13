@@ -103,6 +103,43 @@ final class CardsTest extends Base
         self::assertSame(2, (int) $this->container['db']->table('recall_cards')->count());
     }
 
+    public function testBrowserLineBreaksCountOnceAndAreStoredAsNewlines(): void
+    {
+        // A textarea with maxlength 4000 counts a line break once but posts it as CRLF.
+        $c = $this->cards;
+        $back = str_repeat("abc\r\n", 999)."abcd";
+        self::assertSame(4000, mb_strlen(str_replace("\r\n", "\n", $back)));
+        self::assertSame([], $c->errors(['back'=>$back] + self::CARD));
+        $id = $this->add(['back'=>$back, 'front'=>"Old\rMac line"]);
+        $card = $c->card($id);
+        self::assertSame(str_repeat("abc\n", 999).'abcd', $card['back']);
+        self::assertSame("Old\nMac line", $card['front']);
+        self::assertArrayHasKey('back', $c->errors(['back'=>$back.'e'] + self::CARD));
+
+        $edit = ['front'=>"Two\r\nlines", 'back'=>"A\r\nB", 'deck'=>'Ops'];
+        self::assertTrue($c->edit($id, 1, $edit));
+        self::assertSame(["Two\nlines", "A\nB"], [$c->card($id)['front'], $c->card($id)['back']]);
+        self::assertTrue($c->alreadySaved($id, 1, $edit), 'a replayed CRLF edit matches what was stored');
+    }
+
+    public function testEveryGradeIsAReviewAndEveryAgainAMiss(): void
+    {
+        $c = $this->cards;
+        $id = $this->add();
+        for ($revision = 1; $revision <= 3; $revision++) {
+            self::assertTrue($c->grade($id, $revision, 'again'));
+        }
+        $card = $c->card($id);
+        self::assertSame([3, 3, 0, 2500], [$card['reps'], $card['lapses'], $card['interval_days'], $card['ease']]);
+        self::assertSame(3, $c->counts()['reviewed']);
+        self::assertTrue($c->grade($id, 4, 'good'));
+        self::assertTrue($c->grade($id, 5, 'again'));
+        $card = $c->card($id);
+        self::assertSame([5, 4, 0, 2300], [$card['reps'], $card['lapses'], $card['interval_days'], $card['ease']]);
+        self::assertTrue($c->undo($id, 6));
+        self::assertSame([4, 3], [$c->card($id)['reps'], $c->card($id)['lapses']]);
+    }
+
     public function testNobodyElseCanSeeOrChangeACard(): void
     {
         $id = $this->add();
@@ -357,6 +394,7 @@ final class CardsTest extends Base
         self::assertSame('<b>Q</b>', $rows[1]['front']);
         self::assertNull($rows[1]['task']);
         self::assertSame([$second], array_column($this->api()->getMyDueCards(0, 'Other'), 'id'));
+        self::assertSame([$first, $second], array_column($this->api()->getMyDueCards(0, " \t "), 'id'), 'a blank deck is no filter');
         self::assertSame([$second], array_column($this->api()->getMyDueCards(1), 'id'));
         foreach ([[-1], ['1'], [1.5], [0, 7], [0, ['x']], [0, str_repeat('d', 61)]] as $args) {
             try {
