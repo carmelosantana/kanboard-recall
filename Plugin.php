@@ -13,6 +13,27 @@ class Plugin extends Base
         if (isset($this->container['api'])) {
             $this->api->getProcedureHandler()->withObject(new Procedure($this->container));
         }
+        if (!isset($this->container['hook'])) {
+            return;
+        }
+        $this->hook->on('template:header:dropdown', ['template'=>'Recall:recall/link']);
+        $this->hook->on('template:task:show:before-description', ['template'=>'Recall:recall/task']);
+        $this->hook->on('kit:apps', fn () => [[
+            'id'=>'recall.review', 'label'=>t('Recall'), 'icon'=>'graduation-cap',
+            'keywords'=>['flashcards', 'spaced repetition', 'review', 'learning', 'study'],
+            'route'=>['RecallController', 'index', 'plugin'=>'Recall'],
+            'can'=>fn (array $user): bool => $this->helper->user->hasAccess('RecallController', 'index'),
+        ]]);
+    }
+
+    public function onStartup()
+    {
+        if (strcasecmp((string) $this->router->getPlugin(), 'Recall') === 0
+            || strcasecmp((string) $this->router->getController(), 'TaskViewController') === 0) {
+            foreach (['css', 'js'] as $type) {
+                $this->hook->on('template:layout:'.$type, ['template'=>'plugins/Recall/Assets/recall.'.$type]);
+            }
+        }
     }
 
     public function getPluginName() { return 'Recall'; }
