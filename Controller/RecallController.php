@@ -244,7 +244,7 @@ final class RecallController extends BaseController
     private function cardPage(array $card, array $extra = []): void
     {
         $this->response->html($this->helper->layout->app('Recall:recall/card', $extra + [
-            'card'=>$card, 'editDraft'=>[], 'editErrors'=>[], 'label'=>Scheduler::label($card['interval_days']),
+            'card'=>$card, 'editDraft'=>[], 'editErrors'=>[], 'label'=>$card['interval_days'] > 0 ? Scheduler::label($card['interval_days']) : t('none yet'),
         ] + $this->base()));
     }
 }
