@@ -1,0 +1,45 @@
+<?php
+namespace Kanboard\Plugin\Recall\Schema;
+
+const VERSION = 1;
+
+function version_1(\PDO $pdo): void
+{
+    $pdo->exec('CREATE TABLE recall_cards (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        request_key CHAR(32) NOT NULL,
+        revision INTEGER NOT NULL DEFAULT 1,
+        deck VARCHAR(60) NOT NULL,
+        front TEXT NOT NULL,
+        back TEXT NOT NULL,
+        task_id INTEGER NULL,
+        due_day CHAR(10) NOT NULL,
+        interval_days INTEGER NOT NULL DEFAULT 0,
+        ease INTEGER NOT NULL DEFAULT 2500,
+        reps INTEGER NOT NULL DEFAULT 0,
+        lapses INTEGER NOT NULL DEFAULT 0,
+        seq INTEGER NOT NULL,
+        created_day CHAR(10) NOT NULL,
+        UNIQUE (user_id, request_key),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE SET NULL
+    )');
+    $pdo->exec('CREATE INDEX recall_due ON recall_cards(user_id, due_day, seq)');
+    $pdo->exec('CREATE INDEX recall_task ON recall_cards(task_id)');
+    $pdo->exec('CREATE TABLE recall_reviews (
+        card_id INTEGER NOT NULL,
+        revision INTEGER NOT NULL,
+        day CHAR(10) NOT NULL,
+        grade VARCHAR(5) NOT NULL,
+        prev_due CHAR(10) NOT NULL,
+        prev_interval INTEGER NOT NULL,
+        prev_ease INTEGER NOT NULL,
+        prev_reps INTEGER NOT NULL,
+        prev_lapses INTEGER NOT NULL,
+        prev_seq INTEGER NOT NULL,
+        PRIMARY KEY (card_id, revision),
+        FOREIGN KEY (card_id) REFERENCES recall_cards(id) ON DELETE CASCADE
+    )');
+    $pdo->exec('CREATE INDEX recall_reviewed ON recall_reviews(day, card_id)');
+}

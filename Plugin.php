@@ -2,11 +2,17 @@
 namespace Kanboard\Plugin\Recall;
 
 use Kanboard\Core\Plugin\Base;
+use Kanboard\Plugin\Recall\Api\Procedure;
+use Kanboard\Plugin\Recall\Model\Cards;
 
 class Plugin extends Base
 {
     public function initialize()
     {
+        $this->container['recallCards'] = static fn ($c) => new Cards($c);
+        if (isset($this->container['api'])) {
+            $this->api->getProcedureHandler()->withObject(new Procedure($this->container));
+        }
     }
 
     public function getPluginName() { return 'Recall'; }
