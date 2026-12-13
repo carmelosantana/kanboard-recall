@@ -37,7 +37,7 @@ $empty = $counts['total'] === 0 && ($all['total'] ?? 0) === 0;
     <?php endif ?>
     <?php if ($undo): ?>
         <div class="recall-undo recall-box" role="status">
-            <span><?= t('%s · back in %s.', $names[$undo['grade']], mb_strtolower(Scheduler::label($undo['days']))) ?></span>
+            <span><?= $undo['days'] === 0 ? t('%s · due again later today.', $names[$undo['grade']]) : t('%s · back in %s.', $names[$undo['grade']], Scheduler::label($undo['days'])) ?></span>
             <form method="post" action="<?= $update ?>">
                 <?= $this->form->csrf() ?>
                 <input type="hidden" name="id" value="<?= $undo['card']['id'] ?>">
