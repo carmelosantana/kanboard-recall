@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A second request that repeats installation now skips existing tables and indexes.
+
 ## 0.1.0 — 2026-12-13
 
 - Write private question-and-answer cards in Recall or from a task's Recall panel, which opens by itself on closed tasks.
