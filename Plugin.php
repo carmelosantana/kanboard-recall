@@ -4,6 +4,7 @@ namespace Kanboard\Plugin\Recall;
 use Kanboard\Core\Plugin\Base;
 use Kanboard\Plugin\Recall\Api\Procedure;
 use Kanboard\Plugin\Recall\Model\Cards;
+use Kanboard\Plugin\Recall\Model\McpTools;
 
 class Plugin extends Base
 {
@@ -34,6 +35,12 @@ class Plugin extends Base
                 $this->hook->on('template:layout:'.$type, ['template'=>'plugins/Recall/Assets/recall.'.$type]);
             }
         }
+    }
+
+    /** Local handlers behind mcp-tools.json, called by McpServer when it is installed. */
+    public function getMcpHandlers(): array
+    {
+        return (new McpTools($this->container))->handlers();
     }
 
     public function getPluginName() { return 'Recall'; }

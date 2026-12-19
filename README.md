@@ -46,6 +46,22 @@ Use a personal JSON-RPC token. Application-wide tokens and disabled accounts are
 |---|---|---|---|
 | `getMyDueCards` | Optional nonnegative integer `offset` (default 0) and optional exact `deck` name (blank means every deck) | Up to 50 of your cards due today or earlier, in review order (due day, queue position, id). Each row has `id`, `deck`, `front`, `back`, `due_day` (YYYY-MM-DD), `interval_days` and `task` (`{id, title}` while you can view the task's project, otherwise `null`). | Other users' cards, cards not yet due, ease, review counts, review history, form keys and credentials |
 
+## MCP tools
+
+With the [McpServer](https://github.com/carmelosantana/kanboard-mcp-server) plugin 0.7.0 or later, an agent can write cards from finished work and quiz you in chat. Without it nothing changes.
+
+| Tool | Actions | Who |
+|---|---|---|
+| `recall_read` | `due`, `list`, `get` | Any active account, for its own cards. Read-only tokens may call it. |
+| `recall_write` | `add`, `update`, `grade`, `undo_grade` | The card's owner |
+
+- Cards are private to the account behind the token. To use your cards with an agent, create a token on your own account. An agent account sees only its own cards, and `account` in each list says whose they are.
+- `update`, `grade` and `undo_grade` need the `revision` of the last read or write. Repeating a grade with the same revision counts once.
+- `preview` in `get` is the number of days each grade would give.
+- `undo_grade` takes back the last grade only, before any other change to the card.
+- Lists cut a question or answer over 300 characters and say `truncated: true`. `get` returns it whole.
+- Cards are deleted in Recall only.
+
 ## Development
 
 From the Kanboard plugin harness, run `testing/run-plugin-tests.sh Recall`, then `testing/run-realdb-tests.sh Recall mariadb` and `testing/run-realdb-tests.sh Recall postgres`. The harness also holds the disposable browser scenario in `scripts/e2e/recall/run.mjs`.

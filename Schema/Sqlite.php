@@ -5,7 +5,7 @@ const VERSION = 1;
 
 function version_1(\PDO $pdo): void
 {
-    $pdo->exec('CREATE TABLE recall_cards (
+    $pdo->exec('CREATE TABLE IF NOT EXISTS recall_cards (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
         request_key CHAR(32) NOT NULL,
@@ -25,9 +25,9 @@ function version_1(\PDO $pdo): void
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
         FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE SET NULL
     )');
-    $pdo->exec('CREATE INDEX recall_due ON recall_cards(user_id, due_day, seq)');
-    $pdo->exec('CREATE INDEX recall_task ON recall_cards(task_id)');
-    $pdo->exec('CREATE TABLE recall_reviews (
+    $pdo->exec('CREATE INDEX IF NOT EXISTS recall_due ON recall_cards(user_id, due_day, seq)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS recall_task ON recall_cards(task_id)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS recall_reviews (
         card_id INTEGER NOT NULL,
         revision INTEGER NOT NULL,
         day CHAR(10) NOT NULL,
@@ -41,5 +41,5 @@ function version_1(\PDO $pdo): void
         PRIMARY KEY (card_id, revision),
         FOREIGN KEY (card_id) REFERENCES recall_cards(id) ON DELETE CASCADE
     )');
-    $pdo->exec('CREATE INDEX recall_reviewed ON recall_reviews(day, card_id)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS recall_reviewed ON recall_reviews(day, card_id)');
 }
