@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — Unreleased
 
+- Agents can read what is due, add and edit your cards, grade a review and undo the last grade over MCP with `recall_read` and `recall_write`. Needs McpServer 0.7.0.
 - A second request that repeats installation now skips existing tables and indexes.
 
 ## 0.1.0 — 2026-12-13

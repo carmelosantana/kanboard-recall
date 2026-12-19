@@ -1,0 +1,50 @@
+{
+    "plugin": "Recall",
+    "version": "0.2.0",
+    "tools": [
+        {
+            "name": "recall_read",
+            "title": "Recall flashcards",
+            "description": "Read your own Recall flashcards: the cards due for review today (due), a list of all cards or of those made from one Kanboard task, or get one card in full. due also gives your decks and how many cards wait in each. Every card holds its answer, so when you quiz a person, ask the question and wait before you show the back. Cards are private to the signed-in account, so an agent account sees only its own.",
+            "profiles": ["full"],
+            "readTokens": true,
+            "annotations": {"readOnlyHint": true},
+            "argumentSchemas": {
+                "card_id": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+                "deck": {"type": "string", "maxLength": 60, "description": "One exact deck name. Default every deck."},
+                "task_id": {"type": "integer", "minimum": 1, "maximum": 2147483647, "description": "Only cards made from this task."},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 50, "description": "Default 25."},
+                "offset": {"type": "integer", "minimum": 0, "maximum": 1000000, "description": "The next_offset of the previous page."}
+            },
+            "actions": [
+                {"name": "due", "handler": "listDue", "params": {"required": [], "optional": ["deck", "limit", "offset"]}, "errors": []},
+                {"name": "list", "handler": "listCards", "params": {"required": [], "optional": ["task_id", "limit", "offset"]}, "errors": []},
+                {"name": "get", "handler": "getCard", "params": {"required": ["card_id"], "optional": []}, "errors": []}
+            ]
+        },
+        {
+            "name": "recall_write",
+            "title": "Recall card changes",
+            "description": "Add a flashcard to your own Recall cards, update its question, answer or deck, grade a review, or take the last grade back (undo_grade). A grade sets the day the card comes back, up to a year away, so grade a card only when it is due and only from the person's own answer. A new card is due today and may point at a Kanboard task you can see. Only the owner can change a card. Deleting a card is done in Recall.",
+            "profiles": ["full"],
+            "annotations": {"readOnlyHint": false},
+            "argumentSchemas": {
+                "card_id": {"type": "integer", "minimum": 1, "maximum": 2147483647, "description": "The id from recall_read."},
+                "revision": {"type": "integer", "minimum": 0, "maximum": 2147483647, "description": "The card's revision from your last read or write."},
+                "front": {"type": "string", "maxLength": 4000, "description": "The question."},
+                "back": {"type": "string", "maxLength": 4000, "description": "The answer."},
+                "deck": {"type": "string", "maxLength": 60, "description": "Default General."},
+                "task_id": {"type": "integer", "minimum": 1, "maximum": 2147483647, "description": "The task the card came from."},
+                "grade": {"type": "string", "enum": ["again", "hard", "good", "easy"], "description": "again means the answer was wrong."},
+                "request_key": {"type": "string", "maxLength": 64, "description": "Any text unique to this card. Repeating it returns the same card."}
+            },
+            "actions": [
+                {"name": "add", "handler": "addCard", "params": {"required": ["front", "back"], "optional": ["deck", "task_id", "request_key"]}, "errors": []},
+                {"name": "update", "handler": "updateCard", "params": {"required": ["card_id", "revision"], "optional": ["front", "back", "deck"]}, "errors": []},
+                {"name": "grade", "handler": "gradeCard", "params": {"required": ["card_id", "revision", "grade"], "optional": []}, "errors": []},
+                {"name": "undo_grade", "handler": "undoGrade", "params": {"required": ["card_id", "revision"], "optional": []}, "errors": []}
+            ]
+        }
+    ],
+    "errors": {}
+}

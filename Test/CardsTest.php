@@ -439,8 +439,8 @@ final class CardsTest extends Base
         $this->assertTrue(method_exists(Procedure::class, 'getMyDueCards'));
         $json = json_decode((string) file_get_contents(__DIR__.'/../plugin.json'), true);
         self::assertSame($json['version'], (new Plugin($this->container))->getPluginVersion());
-        self::assertSame(['Harbor', 'Switchboard'], array_column($json['recommends'], 'plugin'));
-        self::assertSame(['2.8.0', '1.4.0'], array_column($json['recommends'], 'min_version'));
+        self::assertSame(['Harbor', 'Switchboard', 'McpServer'], array_column($json['recommends'], 'plugin'));
+        self::assertSame(['2.8.0', '1.4.0', '0.7.0'], array_column($json['recommends'], 'min_version'));
         self::assertSame([], $json['requires']);
     }
 }

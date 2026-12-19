@@ -119,7 +119,7 @@ final class Cards extends Base
     }
 
     /** Due cards in review order: overdue first, then by queue number and id. */
-    public function queue(?string $deck = null, int $offset = 0): array
+    public function queue(?string $deck = null, int $offset = 0, int $size = self::PAGE): array
     {
         if ($offset < 0) {
             return [];
@@ -130,7 +130,7 @@ final class Cards extends Base
             $sql .= ' AND deck=?';
             $args[] = $deck;
         }
-        $sql .= ' ORDER BY due_day, seq, id LIMIT '.self::PAGE.' OFFSET '.$offset;
+        $sql .= ' ORDER BY due_day, seq, id LIMIT '.$size.' OFFSET '.$offset;
         return $this->withTasks($this->rows($sql, $args));
     }
 
@@ -170,7 +170,7 @@ final class Cards extends Base
     }
 
     /** Newest first, one page, optionally only cards from one visible task. */
-    public function cards(int $offset = 0, int $taskId = 0): array
+    public function cards(int $offset = 0, int $taskId = 0, int $size = self::PAGE): array
     {
         $none = ['cards'=>[], 'next_offset'=>null];
         if ($offset < 0 || ($taskId && !$this->task($taskId))) {
@@ -182,12 +182,12 @@ final class Cards extends Base
             $sql .= ' AND task_id=?';
             $args[] = $taskId;
         }
-        $sql .= ' ORDER BY id DESC LIMIT '.(self::PAGE + 1).' OFFSET '.$offset;
+        $sql .= ' ORDER BY id DESC LIMIT '.($size + 1).' OFFSET '.$offset;
         $rows = $this->rows($sql, $args);
-        $more = count($rows) > self::PAGE;
+        $more = count($rows) > $size;
         return [
-            'cards'=>$this->withTasks(array_slice($rows, 0, self::PAGE)),
-            'next_offset'=>$more ? $offset + self::PAGE : null,
+            'cards'=>$this->withTasks(array_slice($rows, 0, $size)),
+            'next_offset'=>$more ? $offset + $size : null,
         ];
     }
 
